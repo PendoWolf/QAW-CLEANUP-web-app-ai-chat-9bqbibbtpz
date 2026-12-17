@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { TrackEvents, trackEvent, tripLengthDays } from "../analytics/pendo";
 import { tripsApi, type NewTrip } from "../api/trips";
 import { TripForm } from "../components/TripForm";
 
@@ -11,7 +12,13 @@ export function NewTripPage() {
   const createTrip = async (trip: NewTrip) => {
     try {
       setError(null);
-      await tripsApi.create(trip);
+      const created = await tripsApi.create(trip);
+      // The API created the trip.
+      trackEvent(TrackEvents.tripCreated, {
+        trip_id: created.id,
+        travelers: created.travelers,
+        trip_length_days: tripLengthDays(created.startDate, created.endDate),
+      });
       navigate("/trips");
     } catch (e) {
       setError((e as Error).message);
