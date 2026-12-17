@@ -5,3 +5,7 @@ build/
 .env.local
 .DS_Store
 *.tsbuildinfo
+
+# Novus build tracking: generated before each build by `pendo build create`
+web/src/pendo-build.js
+web/.pendo-build/
