@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authApi, type Account, type User } from "../api/auth";
+import { TrackEvents, trackEvent } from "../analytics/pendo";
 import { clearSession, readSession, saveSession } from "./session";
 
 interface AuthState {
@@ -47,8 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authApi.signOut();
     } finally {
+      const signedOut = readSession();
       clearSession();
       setSession(null);
+      // The session was cleared after sign-out. Track before the Novus session resets, so the event belongs to the visitor who signed out.
+      trackEvent(TrackEvents.signedOut, {
+        user_role: signedOut?.user.role ?? "unknown",
+        account_plan: signedOut?.account.plan ?? "unknown",
+      });
       // Start a fresh anonymous Novus visitor, so the next user isn't tracked as this one.
       pendo.clearSession();
     }
